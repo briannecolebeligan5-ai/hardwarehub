@@ -20,7 +20,7 @@ Node.js + Express + PostgreSQL. Ang frontend ay nasa `public/index.html`.
 
 ## Mga account
 - **Admin:** username `admin`, password `admin123` (piliin ang "Administrator" sa login)
-- **Customer:** mag-Register sa app, tapos mag-log in gamit ang email at password na ginawa mo (hindi bababa sa 6 na character)
+- **Customer:** username `luffy`, password `password` (piliin ang "Customer" sa login)
 
 ## Paano gumagana
 - Ang mga password ay naka-hash (bcrypt). Ang login ay gumagamit ng JWT token.

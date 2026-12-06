@@ -11,10 +11,21 @@ const seed = [
 (async () => {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   await pool.query(fs.readFileSync(__dirname + '/schema.sql', 'utf8'));
-  if (!(await pool.query("SELECT 1 FROM users WHERE role='admin'")).rowCount)
-    await pool.query("INSERT INTO users(name,email,password_hash,role) VALUES('Admin','admin',$1,'admin')", [await bcrypt.hash('admin123', 10)]);
+  const adminHash = await bcrypt.hash('admin123', 10);
+  const admin = (await pool.query("SELECT id FROM users WHERE email='admin'")).rows[0];
+  if (admin)
+    await pool.query("UPDATE users SET name='Admin', password_hash=$1, role='admin' WHERE id=$2", [adminHash, admin.id]);
+  else
+    await pool.query("INSERT INTO users(name,email,password_hash,role) VALUES('Admin','admin',$1,'admin')", [adminHash]);
+
+  const customerHash = await bcrypt.hash('password', 10);
+  const customer = (await pool.query("SELECT id FROM users WHERE email='luffy'")).rows[0];
+  if (customer)
+    await pool.query("UPDATE users SET name='Luffy', password_hash=$1, role='customer' WHERE id=$2", [customerHash, customer.id]);
+  else
+    await pool.query("INSERT INTO users(name,email,password_hash,phone,address,role) VALUES('Luffy','luffy',$1,'','', 'customer')", [customerHash]);
   if (!(await pool.query('SELECT 1 FROM products')).rowCount)
     for (const s of seed) await pool.query('INSERT INTO products(sku,name,category,price,stock,low_alert,color) VALUES($1,$2,$3,$4,$5,$6,$7)', s);
-  console.log('Database ready. Admin login: admin / admin123');
+  console.log('Database ready. Admin: admin / admin123 | Customer: luffy / password');
   await pool.end();
 })().catch(e => { console.error('Setup failed:', e.message); process.exit(1); });
