@@ -63,7 +63,7 @@ var S={s:"splash",a:null,h:[],role:"c",cart:{},mode:"Pick up",cat:"All",q:"",f:"
 var CATS=["All","Hand tools","Power tools","Fasteners","Masonry","Paint","Plumbing"];
 var $=function(i){return document.getElementById(i)},peso=function(n){return "₱"+n.toLocaleString("en-US")};
 function go(s,a){S.h.push([S.s,S.a]);S.s=s;S.a=a;draw()}
-function tab(s){S.h=[];S.s=s;S.a=null;S.q="";S.f="All";S.cat="All";draw()}
+function tab(s){S.h=[];S.s=s;S.a=null;S.q="";S.f="All";S.cat="All";if(TK)refresh().then(function(){draw()});else draw()}
 function back(){var x=S.h.pop()||["landing"];S.s=x[0];S.a=x[1];draw()}
 function toast(t){var e=$("toast");e.textContent=t;e.className="on";setTimeout(function(){e.className=""},1800)}
 function v(i){var e=$(i);return e?e.value.trim():""}
@@ -118,4 +118,5 @@ cdet:function(){var c=C[S.a];return hd("Customer details","Admin",1)+'<div class
 };
 function draw(keep){var m=$("main"),y=m.scrollTop,sc=S.s;if(S.s=="odet"&&S.role=="a"||0){}var ad=S.role=="a"&&["dash","inv","aord","cust"].indexOf(S.s)>-1;m.innerHTML=V[S.s]();m.scrollTop=keep?y:0;var n="";if(CT.indexOf(S.s)>-1&&S.role=="c")n=nav(CN,S.s);else if(ad)n=nav(AN,S.s);$("nav").innerHTML=n;if(keep){var i=m.querySelector("input[aria-label=Search]");if(i){i.focus();i.setSelectionRange(99,99)}}}
 boot();
+setInterval(function(){if(TK)refresh().then(function(){draw(true)})},5000);
 </script></body></html>
