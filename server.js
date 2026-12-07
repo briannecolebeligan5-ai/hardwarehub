@@ -23,17 +23,22 @@ const sign = u => jwt.sign({ id: u.id, role: u.role }, SECRET, { expiresIn: '7d'
 // ---- Auth ----
 app.post('/api/auth/signup', wrap(async (req, res) => {
   const { name, email, phone, address, password } = req.body;
-  if (!name || !email || !email.includes('@') || !password || password.length < 6)
-    throw bad(400, 'Enter your name, a valid email, and a password of at least 6 characters.');
+  const username = String(name || '').trim().toLowerCase();
+  if (!username || !password || password.length < 6)
+    throw bad(400, 'Enter your username and a password of at least 6 characters.');
   try {
+    const loginEmail = email && email.includes('@') ? email.trim() : username + '@hardwarehub.local';
+    const existing = (await pool.query('SELECT id FROM users WHERE lower(name)=lower($1) OR lower(email)=lower($2)', [String(name).trim(), loginEmail])).rows[0];
+    if (existing) throw bad(409, 'That username is already registered.');
     const r = await pool.query('INSERT INTO users(name,email,password_hash,phone,address) VALUES($1,lower($2),$3,$4,$5) RETURNING *',
-      [name.trim(), email.trim(), await bcrypt.hash(password, 10), phone || '', address || '']);
+      [String(name).trim(), loginEmail, await bcrypt.hash(password, 10), phone || '', address || '']);
     res.json({ user: pub(r.rows[0]) });
-  } catch (e) { if (e.code === '23505') throw bad(409, 'That email is already registered.'); throw e; }
+  } catch (e) { if (e.code === '23505') throw bad(409, 'That username is already registered.'); throw e; }
 }));
 app.post('/api/auth/login', wrap(async (req, res) => {
   const { login, password, role } = req.body;
-  const u = (await pool.query('SELECT * FROM users WHERE lower(email)=lower($1)', [login || ''])).rows[0];
+  const loginValue = String(login || '').trim().toLowerCase();
+  const u = (await pool.query("SELECT * FROM users WHERE lower(email)=lower($1) OR lower(name)=lower($1)", [loginValue])).rows[0];
   if (!u || !(await bcrypt.compare(password || '', u.password_hash)) || (role === 'admin') !== (u.role === 'admin'))
     throw bad(401, 'Wrong login or password.');
   res.json({ token: sign(u), user: pub(u) });
