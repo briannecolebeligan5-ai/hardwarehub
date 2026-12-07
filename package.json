@@ -1,0 +1,14 @@
+{
+  "name": "hardwarehub",
+  "version": "1.0.0",
+  "description": "Web-Based Ordering and Inventory Management System for Lizafe Hardware",
+  "main": "server.js",
+  "scripts": { "start": "node setup.js && node server.js", "setup": "node setup.js" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3"
+  }
+}
